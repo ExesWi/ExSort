@@ -1,33 +1,33 @@
 {
   "SqlServer": {
-    "Server": "WIN-IU5P0NI8HVQ",
-    "Database": "Afarma2",
+    "Server": "ServerName",
+    "Database": "DBName",
     "User": "sa",
-    "Password": "Adm123",
+    "Password": "Admin",
     "Encrypt": false,
     "TrustServerCertificate": true
   },
   "Users": {
-    "JsonPath": "\\\\WIN-HBJHJHQ75FB\\sort\\users.json"
+    "JsonPath": "\\\\WIN-\\sort\\users.json"
   },
   "SortStatus": {
-    "ConfigPath": "\\\\WIN-HBJHJHQ75FB\\sort\\sortstatus.config",
-    "ArchivePath": "\\\\WIN-HBJHJHQ75FB\\sort\\sortstatus_archive.jsonl"
+    "ConfigPath": "\\\\WIN-\\sort\\sortstatus.config",
+    "ArchivePath": "\\\\WIN-\\sort\\sortstatus_archive.jsonl"
   },
   "ContractorAttributes": {
-    "ConfigPath": "\\\\WIN-HBJHJHQ75FB\\sort\\contractorattributes.config"
+    "ConfigPath": "\\\\WIN-\\sort\\contractorattributes.config"
   },
   "DriverInvoice": {
-    "ConfigPath": "\\\\WIN-HBJHJHQ75FB\\sort\\driverinvoice.config"
+    "ConfigPath": "\\\\WIN-\\sort\\driverinvoice.config"
   },
   "Ftp": {
-    "Host": "46.8.19.212",
-    "Username": "user727542",
-    "Password": "UEC7cGfzweIB",
+    "Host": "",
+    "Username": "",
+    "Password": "",
     "RemotePath": ""
   },
   "NetworkSync": {
-    "NetworkPath": "\\\\WIN-HBJHJHQ75FB\\sort",
+    "NetworkPath": "\\\\WIN-\\sort",
     "Enabled": true
   }
 }
