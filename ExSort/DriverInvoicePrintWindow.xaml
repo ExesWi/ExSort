@@ -1,0 +1,21 @@
+<Window x:Class="ExSort.DriverInvoicePrintWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Печать накладных для водителя" Height="600" Width="800" WindowStartupLocation="CenterOwner">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8">
+            <Button Content="Печать" Width="120" Margin="0,0,8,0" Click="Print_Click"/>
+            <TextBlock Text="Предпросмотр накладных" VerticalAlignment="Center"/>
+        </StackPanel>
+        <ScrollViewer>
+            <ItemsControl x:Name="InvoicesItems">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</Window>
+

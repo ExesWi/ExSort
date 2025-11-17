@@ -1,0 +1,2769 @@
+﻿<Window x:Class="ExSort.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ExSort"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        xmlns:userControls="clr-namespace:ExSort.UserControls"
+        mc:Ignorable="d"
+        Title="ExSort - Система управления накладными" Height="650" Width="1480" WindowStartupLocation="CenterScreen"
+        Background="#F5F7FA" Closing="Window_Closing">
+    <Window.Resources>
+        <!-- Градиент для заголовка -->
+        <LinearGradientBrush x:Key="HeaderGradient" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#4F46E5" Offset="0"/>
+            <GradientStop Color="#7C3AED" Offset="1"/>
+        </LinearGradientBrush>
+
+        <!-- Стиль для основных кнопок -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#4F46E5"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="10"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.3" Color="#000000"/>
+                            </Border.Effect>
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="ScaleTransform" ScaleX="1" ScaleY="1"/>
+                            </Border.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <ColorAnimation Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" 
+                                                          To="#4338CA" Duration="0:0:0.2"/>
+                                            <DoubleAnimation Storyboard.TargetName="ScaleTransform" 
+                                                           Storyboard.TargetProperty="ScaleX" 
+                                                           To="1.02" Duration="0:0:0.1"/>
+                                            <DoubleAnimation Storyboard.TargetName="ScaleTransform" 
+                                                           Storyboard.TargetProperty="ScaleY" 
+                                                           To="1.02" Duration="0:0:0.1"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <ColorAnimation Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" 
+                                                          To="#4F46E5" Duration="0:0:0.2"/>
+                                            <DoubleAnimation Storyboard.TargetName="ScaleTransform" 
+                                                           Storyboard.TargetProperty="ScaleX" 
+                                                           To="1" Duration="0:0:0.1"/>
+                                            <DoubleAnimation Storyboard.TargetName="ScaleTransform" 
+                                                           Storyboard.TargetProperty="ScaleY" 
+                                                           To="1" Duration="0:0:0.1"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.98" ScaleY="0.98"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Стиль для вторичных кнопок -->
+        <Style x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#4F46E5"/>
+            <Setter Property="BorderBrush" Value="#E0E7FF"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#F5F3FF"/>
+                                <Setter Property="BorderBrush" Value="#C7D2FE"/>
+                </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Стиль для текстовых полей -->
+        <Style x:Key="InputTextBox" TargetType="TextBox">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#D1D5DB"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="{TemplateBinding BorderThickness}" 
+                                CornerRadius="10">
+                            <ScrollViewer x:Name="PART_ContentHost" 
+                                        Margin="{TemplateBinding Padding}"
+                                        VerticalContentAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter Property="BorderBrush" Value="#4F46E5"/>
+                                <Setter Property="BorderThickness" Value="2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Стиль для поля поиска с иконкой -->
+        <Style x:Key="SearchTextBox" TargetType="TextBox">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0,10"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontFamily" Value="Inter, Segoe UI"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Стиль для ComboBox -->
+        <Style x:Key="InputComboBox" TargetType="ComboBox">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#D1D5DB"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Стиль для кнопки фильтра -->
+        <Style x:Key="FilterButton" TargetType="Button">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#000000"/>
+            <Setter Property="BorderBrush" Value="#D1D5DB"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Path Data="M4,6 L10,12 L16,6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" 
+                                      StrokeThickness="2" 
+                                      StrokeEndLineCap="Round" 
+                                      StrokeStartLineCap="Round"
+                                      Margin="0,0,6,0" 
+                                      Opacity="0.6"
+                                      Stretch="Uniform"
+                                      Width="12" 
+                                      Height="12"/>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+            <Setter Property="Background" Value="#F9FAFB"/>
+                                <Setter Property="BorderBrush" Value="#9CA3AF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#F3F4F6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Стиль для DatePicker -->
+        <Style TargetType="DatePicker">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Стиль для DataGrid -->
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="RowBackground" Value="White"/>
+            <Setter Property="AlternatingRowBackground" Value="#F9FAFB"/>
+            <Setter Property="HeadersVisibility" Value="All"/>
+            <Setter Property="GridLinesVisibility" Value="None"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#E5E7EB"/>
+            <Setter Property="VerticalGridLinesBrush" Value="Transparent"/>
+            <Setter Property="RowHeight" Value="40"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+            <Setter Property="SelectionMode" Value="Single"/>
+            <Setter Property="SelectionUnit" Value="FullRow"/>
+            <Setter Property="CanUserReorderColumns" Value="False"/>
+            <Setter Property="CanUserResizeRows" Value="False"/>
+            <Setter Property="AutoGenerateColumns" Value="False"/>
+        </Style>
+
+        <!-- Стиль для заголовков колонок DataGrid -->
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#E5E7EB"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontFamily" Value="Inter, Segoe UI"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Foreground" Value="#1F2937"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        </Style>
+
+        <!-- Стиль для ячеек DataGrid -->
+        <Style TargetType="DataGridCell">
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="#E5E7EB"
+                                BorderThickness="0,0,0,1"
+                                Padding="0">
+                            <ContentPresenter VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Стиль для строк DataGrid при наведении -->
+        <Style TargetType="DataGridRow">
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#EEF2FF"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#E0E7FF"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Стиль для кнопок навигации -->
+        <Style x:Key="NavButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#374151"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="FontFamily" Value="Inter, Segoe UI"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderThickness="0"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" 
+                                            VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#F3F4F6"/>
+                            </Trigger>
+                            <Trigger Property="Tag">
+                                <Trigger.Value>
+                                    <sys:String>Selected</sys:String>
+                                </Trigger.Value>
+                                <Setter Property="Background" Value="#EEF2FF"/>
+                                <Setter Property="Foreground" Value="#4F46E5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+            <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" MinHeight="58"/>
+            <RowDefinition Height="Auto" MinHeight="184.923"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Заголовок с логином пользователя -->
+        <Border x:Name="TopHeader" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Background="White" Padding="20,16" Margin="0,0,0,179" Visibility="Visible" Grid.RowSpan="2">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                          Text="ExSort" 
+                          FontSize="24" 
+                          FontWeight="Bold" 
+                          Foreground="#1F2937"
+                          FontFamily="Inter, Segoe UI"
+                          VerticalAlignment="Center"/>
+
+                <!-- Логин пользователя -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Path Data="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z" 
+                          Fill="#6B7280"
+                          Stretch="Uniform"
+                          Width="20"
+                          Height="20"
+                         Margin="0,0,8,0"
+                          VerticalAlignment="Center"/>
+                    <TextBlock x:Name="UsernameTextBlock"
+                              Text="Пользователь"
+                              FontSize="14"
+                              FontWeight="SemiBold"
+                              Foreground="#1F2937"
+                              FontFamily="Inter, Segoe UI"
+                              VerticalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Основная панель управления -->
+        <Border x:Name="MainControlPanel"
+                Grid.Row="1" 
+                Margin="0,0,0,10"
+                Background="White" 
+                BorderBrush="#E5E7EB" 
+                BorderThickness="0,0,0,0"
+                Padding="24,20" Grid.Column="1">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="6" ShadowDepth="0" Opacity="0.06" Color="#000000"/>
+            </Border.Effect>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto" MinHeight="60"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="220"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Поиск -->
+                <Border x:Name="SearchBorder"
+                       Grid.Row="0" Grid.Column="0" 
+                       Margin="0,0,12,16"
+                       Background="White"
+                       BorderBrush="#D1D5DB"
+                       BorderThickness="1.5"
+                       CornerRadius="10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Path x:Name="SearchIcon"
+                         Grid.Column="0"
+                              Data="M15.5 14H14.71L14.43 13.73C15.41 12.59 16 11.11 16 9.5C16 5.91 13.09 3 9.5 3C5.91 3 3 5.91 3 9.5C3 13.09 5.91 16 9.5 16C11.11 16 12.59 15.41 13.73 14.43L14 14.71V15.5L19 20.49L20.49 19L15.5 14ZM9.5 14C7.01 14 5 11.99 5 9.5C5 7.01 7.01 5 9.5 5C11.99 5 14 7.01 14 9.5C14 11.99 11.99 14 9.5 14Z" 
+                              Fill="#9CA3AF"
+                              Stretch="Uniform"
+                              Width="18"
+                              Height="18"
+                              Margin="14,0,8,0"
+                              VerticalAlignment="Center"
+                              HorizontalAlignment="Left"/>
+                <TextBox x:Name="SearchTextBox"
+                          Grid.Column="1"
+                                 Style="{StaticResource SearchTextBox}"
+                                 TextChanged="SearchTextBox_TextChanged"
+                                 GotFocus="SearchTextBox_GotFocus"
+                                 LostFocus="SearchTextBox_LostFocus"
+                                 Margin="0,0,14,0">
+                            <TextBox.ToolTip>
+                                <TextBlock Text="Введите текст для поиска"/>
+                            </TextBox.ToolTip>
+                        </TextBox>
+                    </Grid>
+                </Border>
+
+                <!-- Кнопка фильтра -->
+                <Button x:Name="FilterButton"
+                        Grid.Row="0" Grid.Column="1"
+                        Style="{StaticResource FilterButton}"
+                        Margin="0,0,12,16"
+                        Content="Фильтр"
+                        Click="FilterButton_Click">
+                    <Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Все поля" Click="FilterMenuItem_Click" Tag="Все поля" IsCheckable="True" IsChecked="True"/>
+                            <MenuItem Header="Источник" Click="FilterMenuItem_Click" Tag="Источник" IsCheckable="True"/>
+                            <MenuItem Header="Статус" Click="FilterMenuItem_Click" Tag="Статус" IsCheckable="True"/>
+                            <Separator/>
+                            <MenuItem Header="Статус: Склад" Click="FilterStatusMenuItem_Click" Tag="Склад"/>
+                            <MenuItem Header="Статус: Сортировка" Click="FilterStatusMenuItem_Click" Tag="Сортировка"/>
+                            <MenuItem Header="Статус: Отгружен" Click="FilterStatusMenuItem_Click" Tag="Отгружен"/>
+                            <MenuItem Header="Адрес клиента" Click="FilterMenuItem_Click" Tag="Адрес клиента" IsCheckable="True"/>
+                            <MenuItem Header="Номер накладной и код клиента" Click="FilterMenuItem_Click" Tag="Номер накладной и код клиента" IsCheckable="True"/>
+                            <MenuItem Header="Номер накладной" Click="FilterMenuItem_Click" Tag="Номер накладной" IsCheckable="True"/>
+                            <MenuItem Header="Код клиента" Click="FilterMenuItem_Click" Tag="Код клиента" IsCheckable="True"/>
+                            <MenuItem Header="Код клиента (CL_KOD)" Click="FilterMenuItem_Click" Tag="Код клиента (CL_KOD)" IsCheckable="True"/>
+                            <MenuItem Header="ID клиента" Click="FilterMenuItem_Click" Tag="ID клиента" IsCheckable="True"/>
+                            <MenuItem Header="Дата записи" Click="FilterMenuItem_Click" Tag="Дата записи" IsCheckable="True"/>
+                            <MenuItem Header="Путь" Click="FilterMenuItem_Click" Tag="Путь" IsCheckable="True"/>
+                            <MenuItem Header="Файл" Click="FilterMenuItem_Click" Tag="Файл" IsCheckable="True"/>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+
+                <!-- Кнопки действий -->
+                <StackPanel Grid.Row="0" Grid.Column="2" 
+                           Orientation="Horizontal" 
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Top"
+                           Margin="0,0,0,16">
+                    <Button x:Name="SortingRefreshButton"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="SortingRefreshButton_Click"
+                            Margin="0,0,8,0"
+                            MinWidth="120">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M17.65 6.35C16.2 4.9 14.21 4 12 4C7.58 4 4 7.58 4 12C4 16.42 7.58 20 12 20C15.73 20 18.84 17.45 19.73 14H17.65C16.83 16.33 14.61 18 12 18C8.69 18 6 15.31 6 12C6 8.69 8.69 6 12 6C13.66 6 15.14 6.69 16.22 7.78L13 11H20V4L17.65 6.35Z"
+                                  Fill="#4F46E5"
+                                  Stretch="Uniform"
+                                  Width="16"
+                                  Height="16"
+                                  Margin="0,0,6,0"
+                                  VerticalAlignment="Center"/>
+                            <TextBlock Text="Обновить"
+                                       Foreground="#4F46E5"
+                                       VerticalAlignment="Center"
+                                       FontFamily="Inter, Segoe UI"
+                                       FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Button>
+                <Button x:Name="LoadButton"
+                        Style="{StaticResource PrimaryButton}"
+                            Click="LoadButton_Click" 
+                             Margin="0,0,8,0"
+                            MinWidth="120">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M12 2L2 7L2 17L12 22L22 17L22 7L12 2Z M12 22L12 12" 
+                                  Stroke="White" 
+                                  StrokeThickness="2" 
+                                  Fill="White"
+                                  Stretch="Uniform"
+                                  Width="14" 
+                                  Height="14"
+                                  Margin="0,0,6,0"
+                                  VerticalAlignment="Center"/>
+                            <TextBlock Text="Загрузить" 
+                                      Foreground="White" 
+                                      VerticalAlignment="Center"
+                                      FontFamily="Inter, Segoe UI"
+                                      FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="ShowContractorsButton"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="ShowContractorsButton_Click" 
+                          Margin="0,0,8,0"
+                            MinWidth="130">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M12 12C14.2091 12 16 10.2091 16 8C16 5.79086 14.2091 4 12 4C9.79086 4 8 5.79086 8 8C8 10.2091 9.79086 12 12 12Z M12 14C9.34784 14 7 15.3478 7 17V19H17V17C17 15.3478 14.6522 14 12 14Z" 
+                                  Stroke="#4F46E5" 
+                                  StrokeThickness="1.5" 
+                                  Fill="Transparent"
+                                  Stretch="Uniform"
+                                  Width="14" 
+                                  Height="14"
+                                  Margin="0,0,6,0"
+                                  VerticalAlignment="Center"/>
+                            <TextBlock Text="Контрагенты" 
+                                      Foreground="#4F46E5" 
+                                      VerticalAlignment="Center"
+                                      FontFamily="Inter, Segoe UI"
+                                      FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="RouteConfigButton"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="RouteConfigButton_Click" 
+                            Margin="0,0,8,0"
+                            MinWidth="160">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 17H11V15H13V17ZM13 13H11V7H13V13Z" 
+                                  Fill="#4F46E5" 
+                                  Stretch="Uniform"
+                                  Width="14" 
+                                  Height="14"
+                                  Margin="0,0,6,0"
+                                  VerticalAlignment="Center"/>
+                            <TextBlock Text="Маршруты и районы" 
+                                      Foreground="#4F46E5" 
+                                      VerticalAlignment="Center"
+                                      FontFamily="Inter, Segoe UI"
+                                      FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="PrintButton"
+                        Style="{StaticResource PrimaryButton}"
+                            IsEnabled="False"
+                            Click="PrintButton_Click"
+                            MinWidth="110">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M6 9V2H18V9H20C20.5523 9 21 9.44772 21 10V19C21 19.5523 20.5523 20 20 20H4C3.44772 20 3 19.5523 3 19V10C3 9.44772 3.44772 9 4 9H6ZM8 4V9H16V4H8ZM5 11V18H19V11H5Z M7 14H17V15H7V14Z" 
+                                  Stroke="White" 
+                                  StrokeThickness="1.5" 
+                                  Fill="White"
+                                  Stretch="Uniform"
+                                  Width="14" 
+                                  Height="14"
+                                  Margin="0,0,6,0"
+                                  VerticalAlignment="Center"/>
+                            <TextBlock Text="Печать" 
+                                      Foreground="White" 
+                                      VerticalAlignment="Center"
+                                      FontFamily="Inter, Segoe UI"
+                                      FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Период загрузки -->
+                <Border Grid.Row="1" 
+                         Grid.Column="0"
+                       Grid.ColumnSpan="3"
+                       CornerRadius="12"
+                       Padding="20,16"
+                       BorderBrush="#E5E7EB"
+                       BorderThickness="1">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#FAFBFC" Offset="0"/>
+                            <GradientStop Color="#F3F4F6" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Grid.Column="0">
+                            <Path Data="M8 2V4H6C4.89543 4 4 4.89543 4 6V18C4 19.1046 4.89543 20 6 20H18C19.1046 20 20 19.1046 20 18V6C20 4.89543 19.1046 4 18 4H16V2H14V4H10V2H8ZM6 6H18V18H6V6ZM8 8V16H10V8H8ZM12 8V16H14V8H12ZM16 8V16H18V8H16Z" 
+                                  Fill="#4F46E5" 
+                                  Stretch="Uniform"
+                                  Width="18" 
+                                  Height="18"
+                                  Margin="0,0,10,0"
+                                  VerticalAlignment="Center"
+                                  Opacity="0.8"/>
+                            <TextBlock Text="Период загрузки" 
+                                      VerticalAlignment="Center" 
+                                      Foreground="#1F2937"
+                                      FontWeight="SemiBold"
+                                      FontSize="13"
+                                      FontFamily="Inter, Segoe UI"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" 
+                                   Orientation="Horizontal" 
+                                   VerticalAlignment="Center" 
+                                   HorizontalAlignment="Left"
+                                   Margin="20,0,20,0">
+                            <DatePicker x:Name="DateFromPicker" 
+                                        Width="140" 
+                                        Margin="0,0,12,0"
+                                        SelectedDateChanged="DatePicker_SelectedDateChanged"/>
+                            <TextBlock Text="—" 
+                                      VerticalAlignment="Center" 
+                                      Margin="0,0,12,0" 
+                                      Foreground="#6B7280"
+                                      FontSize="14"
+                                      FontWeight="SemiBold"
+                                      FontFamily="Inter, Segoe UI"/>
+                            <DatePicker x:Name="DateToPicker" 
+                                        Width="140" 
+                                        Margin="0,0,12,0"
+                                        SelectedDateChanged="DatePicker_SelectedDateChanged"/>
+                            <TextBlock x:Name="DateRangeHint"
+                                      VerticalAlignment="Center"
+                                      FontSize="12"
+                                      Foreground="#6B7280"
+                                      FontStyle="Italic"
+                                      FontFamily="Inter, Segoe UI"
+                                      Margin="12,0,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="2"
+                               Height="38" 
+                               Padding="16,0"
+                               Click="ClearDatesButton_Click"
+                               Style="{StaticResource SecondaryButton}"
+                               FontFamily="Inter, Segoe UI">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 17H11V15H13V17ZM13 13H11V7H13V13Z" 
+                                      Fill="#4F46E5" 
+                                      Stretch="Uniform"
+                                      Width="14" 
+                                      Height="14"
+                                      Margin="0,0,6,0"
+                                      VerticalAlignment="Center"/>
+                                <TextBlock Text="Сбросить" 
+                                          VerticalAlignment="Center"
+                                          FontFamily="Inter, Segoe UI"
+                                          FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Основной контент -->
+        <Grid x:Name="MainContentGrid" Grid.Row="2" Grid.Column="1" Margin="0,0,0,10">
+            <!-- Таблица данных (главная) -->
+            <Border x:Name="MainDataBorder"
+                   Margin="20,0,20,20"
+                   Background="White"
+                   CornerRadius="12"
+                   BorderBrush="#E5E7EB"
+                   BorderThickness="1"
+                   Padding="0">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="10" ShadowDepth="3" Opacity="0.1" Color="#000000"/>
+                </Border.Effect>
+            <DataGrid x:Name="ItemsGrid"
+                      AutoGenerateColumns="False"
+                      CanUserAddRows="False"
+                      IsReadOnly="True"
+                     ItemsSource="{Binding}" 
+                     SelectionChanged="ItemsGrid_SelectionChanged"
+                     BorderThickness="0"
+                     Margin="0">
+                <DataGrid.Columns>
+                        <DataGridTextColumn Header="Источник" Binding="{Binding SourceName}" Width="130">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Padding" Value="12,0"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="120">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Padding" Value="12,0"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Адрес клиента" Binding="{Binding ClientAddress}" Width="*">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Padding" Value="12,0"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Номер накладной и код клиента" Binding="{Binding DisplayInvoiceNumber}" Width="200">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Padding" Value="12,0"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <!-- Удалена колонка 'Какая из заявок' по требованию -->
+                        <DataGridTextColumn Header="Код (CL_KOD)" Binding="{Binding ClientKod}" Width="120">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Padding" Value="12,0"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="ID клиента" Binding="{Binding CustomerId}" Width="120">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Padding" Value="12,0"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Дата записи" Binding="{Binding RecordDate, StringFormat=dd.MM.yyyy}" Width="130">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Padding" Value="12,0"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Путь" Binding="{Binding SourcePath}" Width="200">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Padding" Value="12,0"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Файл" Binding="{Binding SourceFile}" Width="160">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Padding" Value="12,0"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- Полноэкранный вид контрагентов -->
+            <Border x:Name="ContractorsBorder"
+                   Grid.Row="2"
+                          Grid.Column="1"
+                   Margin="20,0,20,20"
+                   Background="White"
+                   CornerRadius="12"
+                   BorderBrush="#E5E7EB"
+                   BorderThickness="0,1,1,1"
+                   Padding="24"
+                   Visibility="Collapsed">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="6" ShadowDepth="0" Opacity="0.06" Color="#000000"/>
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Заголовок и кнопка -->
+                    <Grid Grid.Row="0" Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                  Text="Контрагенты"
+                                  FontSize="20"
+                                  FontWeight="Bold"
+                                  Foreground="#1F2937"
+                                  FontFamily="Inter, Segoe UI"
+                                  VerticalAlignment="Center"/>
+                        <Button x:Name="ContractorsAttributesButton"
+                                Grid.Column="1"
+                                Content="Доп.атрибуты"
+                                Padding="16,8"
+                                Click="ContractorsAttributesButton_Click"
+                                IsEnabled="False"
+                                MinWidth="160"
+                                Height="38"
+                                Margin="12,0,0,0"
+                                Background="#4F46E5"
+                                Foreground="White"
+                                BorderThickness="0"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Cursor="Hand"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Right"
+                                Visibility="Visible">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Background" Value="#4F46E5"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}"
+                                                        CornerRadius="6"
+                                                        Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                                      VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter Property="Background" Value="#9CA3AF"/>
+                                            <Setter Property="Foreground" Value="#E5E7EB"/>
+                                        </Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#4338CA"/>
+                                        </Trigger>
+                                        <Trigger Property="IsPressed" Value="True">
+                                            <Setter Property="Background" Value="#3730A3"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </Grid>
+
+                    <!-- Поиск контрагентов -->
+                    <Border x:Name="ContractorsSearchBorder"
+                           Grid.Row="1"
+                           Margin="0,0,0,20"
+                           Background="White"
+                           BorderBrush="#D1D5DB"
+                           BorderThickness="1.5"
+                           CornerRadius="10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Path x:Name="ContractorsSearchIcon"
+                                  Grid.Column="0"
+                                  Data="M15.5 14H14.71L14.43 13.73C15.41 12.59 16 11.11 16 9.5C16 5.91 13.09 3 9.5 3C5.91 3 3 5.91 3 9.5C3 13.09 5.91 16 9.5 16C11.11 16 12.59 15.41 13.73 14.43L14 14.71V15.5L19 20.49L20.49 19L15.5 14ZM9.5 14C7.01 14 5 11.99 5 9.5C5 7.01 7.01 5 9.5 5C11.99 5 14 7.01 14 9.5C14 11.99 11.99 14 9.5 14Z" 
+                                  Fill="#9CA3AF"
+                                  Stretch="Uniform"
+                                  Width="18"
+                                  Height="18"
+                                  Margin="14,0,8,0"
+                                  VerticalAlignment="Center"
+                                  HorizontalAlignment="Left"/>
+                            <TextBox x:Name="ContractorsSearchTextBox"
+                                   Grid.Column="1"
+                                   Style="{StaticResource SearchTextBox}"
+                                   TextChanged="ContractorsSearchTextBox_TextChanged"
+                                   GotFocus="ContractorsSearchTextBox_GotFocus"
+                                   LostFocus="ContractorsSearchTextBox_LostFocus"
+                                   Margin="0,0,14,0">
+                                <TextBox.ToolTip>
+                                    <TextBlock Text="Введите текст для поиска контрагентов"/>
+                                </TextBox.ToolTip>
+                            </TextBox>
+                        </Grid>
+                    </Border>
+
+                    <!-- Таблица контрагентов -->
+                    <DataGrid x:Name="ContractorsGrid"
+                             Grid.Row="2"
+                             AutoGenerateColumns="False"
+                             CanUserAddRows="False"
+                             IsReadOnly="True"
+                             BorderThickness="0"
+                             SelectionChanged="ContractorsGrid_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID_CONTRACTOR" Binding="{Binding ID_CONTRACTOR}" Width="120">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                            <DataGridTextColumn Header="NAME" Binding="{Binding NAME}" Width="180">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="FULL_NAME" Binding="{Binding FULL_NAME}" Width="*">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="ADDRESS" Binding="{Binding ADDRESS}" Width="260">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="PHONE" Binding="{Binding PHONE}" Width="160">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="CODE" Binding="{Binding CODE}" Width="120">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+
+            <!-- Полноэкранный вид истории -->
+            <Border x:Name="HistoryBorder"
+                   Grid.Row="2"
+                   Grid.Column="1"
+                   Margin="20,0,20,20"
+                   Background="White"
+                   CornerRadius="12"
+                   BorderBrush="#E5E7EB"
+                   BorderThickness="0,1,1,1"
+                   Padding="24"
+                   Visibility="Collapsed">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="6" ShadowDepth="0" Opacity="0.06" Color="#000000"/>
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Заголовок -->
+                    <TextBlock Grid.Row="0"
+                              Text="История распечатанных накладных"
+                              FontSize="20"
+                              FontWeight="Bold"
+                              Foreground="#1F2937"
+                              FontFamily="Inter, Segoe UI"
+                              Margin="0,0,0,20"/>
+
+                    <!-- Поиск истории -->
+                    <Border x:Name="HistorySearchBorder"
+                           Grid.Row="1"
+                           Margin="0,0,0,20"
+                           Background="White"
+                           BorderBrush="#D1D5DB"
+                           BorderThickness="1.5"
+                           CornerRadius="10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Path x:Name="HistorySearchIcon"
+                                  Grid.Column="0"
+                                  Data="M15.5 14H14.71L14.43 13.73C15.41 12.59 16 11.11 16 9.5C16 5.91 13.09 3 9.5 3C5.91 3 3 5.91 3 9.5C3 13.09 5.91 16 9.5 16C11.11 16 12.59 15.41 13.73 14.43L14 14.71V15.5L19 20.49L20.49 19L15.5 14ZM9.5 14C7.01 14 5 11.99 5 9.5C5 7.01 7.01 5 9.5 5C11.99 5 14 7.01 14 9.5C14 11.99 11.99 14 9.5 14Z" 
+                                  Fill="#9CA3AF"
+                                  Stretch="Uniform"
+                                  Width="18"
+                                  Height="18"
+                                  Margin="14,0,8,0"
+                                  VerticalAlignment="Center"
+                                  HorizontalAlignment="Left"/>
+                            <TextBox x:Name="HistorySearchTextBox"
+                                   Grid.Column="1"
+                                   Style="{StaticResource SearchTextBox}"
+                                   TextChanged="HistorySearchTextBox_TextChanged"
+                                   GotFocus="HistorySearchTextBox_GotFocus"
+                                   LostFocus="HistorySearchTextBox_LostFocus"
+                                   Margin="0,0,14,0">
+                                <TextBox.ToolTip>
+                                    <TextBlock Text="Введите текст для поиска в истории"/>
+                                </TextBox.ToolTip>
+                            </TextBox>
+                        </Grid>
+                    </Border>
+
+                    <!-- Таблица истории -->
+                    <DataGrid x:Name="HistoryGrid"
+                             Grid.Row="2"
+                             AutoGenerateColumns="False"
+                             CanUserAddRows="False"
+                             IsReadOnly="True"
+                             BorderThickness="0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Код клиента" Binding="{Binding ClientCode}" Width="120">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Поставщик" Binding="{Binding Supplier}" Width="130">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Дата записи" Binding="{Binding RecordDate}" Width="130">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Получатель" Binding="{Binding Receiver}" Width="*">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Всего листов" Binding="{Binding TotalLabels}" Width="100">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Холодных" Binding="{Binding ColdLabels}" Width="100">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding StatusText}" Width="120">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <!-- Удалена колонка 'Какая из' по требованию -->
+                            <DataGridTextColumn Header="Файл" Binding="{Binding SourceFile}" Width="160">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Пользователь" Binding="{Binding Username}" Width="130">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+            </Border>
+
+            <!-- Полноэкранный вид Fagot 1 -->
+            <Border x:Name="Fagot1Border"
+                   Grid.Row="2"
+                   Grid.Column="1"
+                   Margin="20,0,20,20"
+                   Background="White"
+                   CornerRadius="12"
+                   BorderBrush="#E5E7EB"
+                   BorderThickness="0,1,1,1"
+                   Padding="24"
+                   Visibility="Collapsed">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="6" ShadowDepth="0" Opacity="0.06" Color="#000000"/>
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Заголовок и кнопка обновления -->
+                    <Grid Grid.Row="0" Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Vertical">
+                            <TextBlock Text="Fagot 1 (накладные со статусом 'Отгружен' из FTP папки 'fagot1')"
+                                  FontSize="20"
+                                  FontWeight="Bold"
+                                  Foreground="#1F2937"
+                                  FontFamily="Inter, Segoe UI"
+                                  VerticalAlignment="Center"/>
+                            <TextBlock x:Name="Fagot1LastUpdateText"
+                                  Text="Обновление..."
+                                  FontSize="12"
+                                  Foreground="#6B7280"
+                                  FontFamily="Inter, Segoe UI"
+                                  Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock x:Name="Fagot1LoadingIndicator"
+                                  Text="⏳"
+                                  FontSize="16"
+                          Margin="0,0,8,0"
+                                  Visibility="Collapsed"
+                                  VerticalAlignment="Center"/>
+                            <Button x:Name="Fagot1RefreshButton"
+                                  Style="{StaticResource SecondaryButton}"
+                                  Click="Fagot1RefreshButton_Click"
+                                  MinWidth="130"
+                                  VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M17.65 6.35C16.2 4.9 14.21 4 12 4C7.58 4 4 7.58 4 12C4 16.42 7.58 20 12 20C15.73 20 18.84 17.45 19.73 14H17.65C16.83 16.33 14.61 18 12 18C8.69 18 6 15.31 6 12C6 8.69 8.69 6 12 6C13.66 6 15.14 6.69 16.22 7.78L13 11H20V4L17.65 6.35Z" 
+                                          Fill="#4F46E5"
+                                          Stretch="Uniform"
+                                          Width="16"
+                                          Height="16"
+                                          Margin="0,0,6,0"
+                                          VerticalAlignment="Center"/>
+                                    <TextBlock Text="Обновить" 
+                                              Foreground="#4F46E5" 
+                                              VerticalAlignment="Center"
+                                              FontFamily="Inter, Segoe UI"
+                                              FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Поиск для Fagot 1 -->
+                    <Border x:Name="Fagot1SearchBorder"
+                           Grid.Row="1"
+                           Margin="0,0,0,20"
+                           Background="White"
+                           BorderBrush="#D1D5DB"
+                           BorderThickness="1.5"
+                           CornerRadius="10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Path x:Name="Fagot1SearchIcon"
+                                  Grid.Column="0"
+                                  Data="M15.5 14H14.71L14.43 13.73C15.41 12.59 16 11.11 16 9.5C16 5.91 13.09 3 9.5 3C5.91 3 3 5.91 3 9.5C3 13.09 5.91 16 9.5 16C11.11 16 12.59 15.41 13.73 14.43L14 14.71V15.5L19 20.49L20.49 19L15.5 14ZM9.5 14C7.01 14 5 11.99 5 9.5C5 7.01 7.01 5 9.5 5C11.99 5 14 7.01 14 9.5C14 11.99 11.99 14 9.5 14Z" 
+                                  Fill="#9CA3AF"
+                                  Stretch="Uniform"
+                                  Width="18"
+                                  Height="18"
+                                  Margin="14,0,8,0"
+                                  VerticalAlignment="Center"
+                                  HorizontalAlignment="Left"/>
+                            <TextBox x:Name="Fagot1SearchTextBox"
+                                   Grid.Column="1"
+                                   Style="{StaticResource SearchTextBox}"
+                                   TextChanged="Fagot1SearchTextBox_TextChanged"
+                                   GotFocus="Fagot1SearchTextBox_GotFocus"
+                                   LostFocus="Fagot1SearchTextBox_LostFocus"
+                                   Margin="0,0,14,0">
+                                <TextBox.ToolTip>
+                                    <TextBlock Text="Введите текст для поиска в накладных Fagot 1"/>
+                                </TextBox.ToolTip>
+                            </TextBox>
+                        </Grid>
+                    </Border>
+
+                    <!-- Таблица накладных для Fagot 1 -->
+                    <DataGrid x:Name="Fagot1Grid"
+                             Grid.Row="2"
+                             AutoGenerateColumns="False"
+                             CanUserAddRows="False"
+                             IsReadOnly="True"
+                             BorderThickness="0"
+                             SelectionMode="Extended">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Номер накладной" Binding="{Binding InvoiceNumber}" Width="160">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Поставщик" Binding="{Binding Supplier}" Width="130">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Дата записи" Binding="{Binding RecordDate}" Width="130">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Получатель" Binding="{Binding Receiver}" Width="*">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Всего листов" Binding="{Binding TotalLabels}" Width="100">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Холодных листов" Binding="{Binding ColdLabels}" Width="120">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding StatusText}" Width="100">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Файл" Binding="{Binding SourceFile}" Width="160">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Пользователь" Binding="{Binding Username}" Width="120">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+
+            <!-- Полноэкранный вид Fagot 2 -->
+            <Border x:Name="Fagot2Border"
+                   Grid.Row="2"
+                   Grid.Column="1"
+                   Margin="20,0,20,20"
+                   Background="White"
+                   CornerRadius="12"
+                   BorderBrush="#E5E7EB"
+                   BorderThickness="0,1,1,1"
+                   Padding="24"
+                   Visibility="Collapsed">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="6" ShadowDepth="0" Opacity="0.06" Color="#000000"/>
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Заголовок и кнопка обновления -->
+                    <Grid Grid.Row="0" Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Vertical">
+                            <TextBlock Text="Fagot 2 (накладные со статусом 'Отгружен' из FTP)"
+                                  FontSize="20"
+                                  FontWeight="Bold"
+                                  Foreground="#1F2937"
+                                  FontFamily="Inter, Segoe UI"
+                                  VerticalAlignment="Center"/>
+                            <TextBlock x:Name="Fagot2LastUpdateText"
+                                  Text="Обновление..."
+                                  FontSize="12"
+                                  Foreground="#6B7280"
+                                  FontFamily="Inter, Segoe UI"
+                                  Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock x:Name="Fagot2LoadingIndicator"
+                                  Text="⏳"
+                                  FontSize="16"
+                          Margin="0,0,8,0"
+                                  Visibility="Collapsed"
+                                  VerticalAlignment="Center"/>
+                            <Button x:Name="Fagot2RefreshButton"
+                                  Style="{StaticResource SecondaryButton}"
+                                  Click="Fagot2RefreshButton_Click"
+                                  MinWidth="130"
+                                  VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M17.65 6.35C16.2 4.9 14.21 4 12 4C7.58 4 4 7.58 4 12C4 16.42 7.58 20 12 20C15.73 20 18.84 17.45 19.73 14H17.65C16.83 16.33 14.61 18 12 18C8.69 18 6 15.31 6 12C6 8.69 8.69 6 12 6C13.66 6 15.14 6.69 16.22 7.78L13 11H20V4L17.65 6.35Z" 
+                                          Fill="#4F46E5"
+                                          Stretch="Uniform"
+                                          Width="16"
+                                          Height="16"
+                                          Margin="0,0,6,0"
+                                          VerticalAlignment="Center"/>
+                                    <TextBlock Text="Обновить" 
+                                              Foreground="#4F46E5" 
+                                              VerticalAlignment="Center"
+                                              FontFamily="Inter, Segoe UI"
+                                              FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Поиск для Fagot 2 -->
+                    <Border x:Name="Fagot2SearchBorder"
+                           Grid.Row="1"
+                           Margin="0,0,0,20"
+                           Background="White"
+                           BorderBrush="#D1D5DB"
+                           BorderThickness="1.5"
+                           CornerRadius="10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Path x:Name="Fagot2SearchIcon"
+                                  Grid.Column="0"
+                                  Data="M15.5 14H14.71L14.43 13.73C15.41 12.59 16 11.11 16 9.5C16 5.91 13.09 3 9.5 3C5.91 3 3 5.91 3 9.5C3 13.09 5.91 16 9.5 16C11.11 16 12.59 15.41 13.73 14.43L14 14.71V15.5L19 20.49L20.49 19L15.5 14ZM9.5 14C7.01 14 5 11.99 5 9.5C5 7.01 7.01 5 9.5 5C11.99 5 14 7.01 14 9.5C14 11.99 11.99 14 9.5 14Z" 
+                                  Fill="#9CA3AF"
+                                  Stretch="Uniform"
+                                  Width="18"
+                                  Height="18"
+                                  Margin="14,0,8,0"
+                                  VerticalAlignment="Center"
+                                  HorizontalAlignment="Left"/>
+                            <TextBox x:Name="Fagot2SearchTextBox"
+                                   Grid.Column="1"
+                                   Style="{StaticResource SearchTextBox}"
+                                   TextChanged="Fagot2SearchTextBox_TextChanged"
+                                   GotFocus="Fagot2SearchTextBox_GotFocus"
+                                   LostFocus="Fagot2SearchTextBox_LostFocus"
+                                   Margin="0,0,14,0">
+                                <TextBox.ToolTip>
+                                    <TextBlock Text="Введите текст для поиска в накладных Fagot 2"/>
+                                </TextBox.ToolTip>
+                            </TextBox>
+            </Grid>
+        </Border>
+
+                    <!-- Таблица накладных для Fagot 2 -->
+                    <DataGrid x:Name="Fagot2Grid"
+                             Grid.Row="2"
+                      AutoGenerateColumns="False"
+                      CanUserAddRows="False"
+                      IsReadOnly="True"
+                             BorderThickness="0"
+                             SelectionMode="Extended">
+                <DataGrid.Columns>
+                            <DataGridTextColumn Header="Номер накладной" Binding="{Binding InvoiceNumber}" Width="160">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Поставщик" Binding="{Binding Supplier}" Width="130">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Дата записи" Binding="{Binding RecordDate}" Width="130">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Получатель" Binding="{Binding Receiver}" Width="*">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Всего листов" Binding="{Binding TotalLabels}" Width="100">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Холодных листов" Binding="{Binding ColdLabels}" Width="120">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding StatusText}" Width="100">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Файл" Binding="{Binding SourceFile}" Width="160">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Пользователь" Binding="{Binding Username}" Width="120">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTemplateColumn Header="Действия" Width="130">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                        <Button Content="Отозвать"
+                                                Style="{StaticResource PrimaryButton}"
+                                                Padding="12,4"
+                                                Tag="{Binding}"
+                                                Click="Fagot2RecallButton_Click"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+
+            <!-- Полноэкранный вид справочника -->
+            <Border x:Name="ReferenceBorder"
+                   Grid.Row="2"
+                   Grid.Column="1"
+                   Margin="20,0,20,20"
+                   Background="White"
+                   CornerRadius="12"
+                   BorderBrush="#E5E7EB"
+                   BorderThickness="0,1,1,1"
+                   Padding="24"
+                   Visibility="Collapsed">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="6" ShadowDepth="0" Opacity="0.06" Color="#000000"/>
+                </Border.Effect>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,0,0,20">
+                        <TextBlock Text="Справочник по системе ExSort"
+                              FontSize="28"
+                              FontWeight="Bold"
+                              Foreground="#1F2937"
+                              FontFamily="Inter, Segoe UI"
+                              Margin="0,0,0,30"/>
+
+                        <!-- Общая информация -->
+                        <StackPanel Margin="0,0,0,30">
+                            <TextBlock Text="📋 Общая информация"
+                                  FontSize="22"
+                                  FontWeight="Bold"
+                                  Foreground="#4F46E5"
+                                  FontFamily="Inter, Segoe UI"
+                                  Margin="0,0,0,15"/>
+                            <TextBlock TextWrapping="Wrap"
+                                  FontSize="14"
+                                  Foreground="#374151"
+                                  FontFamily="Inter, Segoe UI"
+                                  LineHeight="24"
+                                  Margin="0,0,0,10">
+                                <Run Text="ExSort — рабочее место склада для загрузки, сортировки и отгрузки накладных. "/>
+                                <Run Text="Система объединяет все операции: печать этикеток и накладных, контроль статусов, обмен с FTP и сетевую синхронизацию."/>
+                            </TextBlock>
+                            <TextBlock Text="Версия: 1.1" 
+                                  FontSize="13"
+                                  Foreground="#6B7280"
+                                  FontFamily="Inter, Segoe UI"
+                                  Margin="0,4,0,0"/>
+                            <TextBlock Text="Платформа: .NET 8.0 Windows" 
+                                  FontSize="13"
+                                  Foreground="#6B7280"
+                                  FontFamily="Inter, Segoe UI"
+                                  Margin="0,2,0,0"/>
+                            <TextBlock Text="Вверху справа отображается логин текущего пользователя." 
+                                  FontSize="13"
+                                  Foreground="#6B7280"
+                                  FontFamily="Inter, Segoe UI"
+                                  Margin="0,8,0,0"/>
+                        </StackPanel>
+
+                        <!-- Быстрый старт -->
+                        <StackPanel Margin="0,0,0,30">
+                            <TextBlock Text="⚡ Быстрый старт"
+                                  FontSize="22"
+                                  FontWeight="Bold"
+                                  Foreground="#4F46E5"
+                                  FontFamily="Inter, Segoe UI"
+                                  Margin="0,0,0,15"/>
+                            <StackPanel Margin="20,0,0,0">
+                                <TextBlock Text="1. Авторизуйтесь под своей учетной записью." FontSize="13" Foreground="#374151" FontFamily="Inter, Segoe UI" Margin="0,0,0,6"/>
+                                <TextBlock Text="2. На вкладке &quot;Главная&quot; загрузите накладные из сетевых путей и отфильтруйте нужных поставщиков." FontSize="13" Foreground="#374151" FontFamily="Inter, Segoe UI" Margin="0,0,0,6"/>
+                                <TextBlock Text="3. Распечатайте этикетки или выберите накладные со статусом &quot;Сортировка&quot; во вкладке &quot;Водитель&quot; и распечатайте путевые листы." FontSize="13" Foreground="#374151" FontFamily="Inter, Segoe UI" Margin="0,0,0,6"/>
+                                <TextBlock Text="4. После печати статус автоматически меняется на &quot;Отгружен&quot; и данные отправляются на FTP в папку fagot2." FontSize="13" Foreground="#374151" FontFamily="Inter, Segoe UI" Margin="0,0,0,6"/>
+                                <TextBlock Text="5. Раздел &quot;История&quot; показывает все действия с указанием пользователя." FontSize="13" Foreground="#374151" FontFamily="Inter, Segoe UI" Margin="0,0,0,6"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Навигация -->
+                        <StackPanel Margin="0,0,0,30">
+                            <TextBlock Text="📁 Навигация по разделам"
+                                  FontSize="22"
+                                  FontWeight="Bold"
+                                  Foreground="#4F46E5"
+                                  FontFamily="Inter, Segoe UI"
+                                  Margin="0,0,0,15"/>
+                            <StackPanel Margin="20,0,0,12">
+                                <TextBlock Text="• Главная" FontSize="15" FontWeight="SemiBold" Foreground="#1F2937" FontFamily="Inter, Segoe UI" Margin="0,0,0,6"/>
+                                <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#6B7280" FontFamily="Inter, Segoe UI" LineHeight="20" Margin="16,0,0,0">
+                                    Загрузка накладных из сетевых папок, мгновенный поиск и фильтрация. Столбец &quot;Номер накладной и код клиента&quot; автоматически подстраивается под поставщика.
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Margin="20,0,0,12">
+                                <TextBlock Text="• Контрагенты" FontSize="15" FontWeight="SemiBold" Foreground="#1F2937" FontFamily="Inter, Segoe UI" Margin="0,0,0,6"/>
+                                <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#6B7280" FontFamily="Inter, Segoe UI" LineHeight="20" Margin="16,0,0,0">
+                                    Все поставщики и клиенты из базы. Поиск по коду/названию, просмотр адресов и контактной информации.
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Margin="20,0,0,12">
+                                <TextBlock Text="• История" FontSize="15" FontWeight="SemiBold" Foreground="#1F2937" FontFamily="Inter, Segoe UI" Margin="0,0,0,6"/>
+                                <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#6B7280" FontFamily="Inter, Segoe UI" LineHeight="20" Margin="16,0,0,0">
+                                    Полный журнал изменений: печать этикеток, печать накладных, смена статусов, редактирование количеств. Показывает логин пользователя.
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Margin="20,0,0,12">
+                                <TextBlock Text="• Водитель" FontSize="15" FontWeight="SemiBold" Foreground="#1F2937" FontFamily="Inter, Segoe UI" Margin="0,0,0,6"/>
+                                <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#6B7280" FontFamily="Inter, Segoe UI" LineHeight="20" Margin="16,0,0,0">
+                                    Накладные со статусом &quot;Сортировка&quot;. Здесь можно печатать путевые листы, редактировать колонку &quot;Всего листов&quot; (Enter — сохранить, Esc — отменить).
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Margin="20,0,0,12">
+                                <TextBlock Text="• Склады → Fagot 1" FontSize="15" FontWeight="SemiBold" Foreground="#1F2937" FontFamily="Inter, Segoe UI" Margin="0,0,0,6"/>
+                                <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#6B7280" FontFamily="Inter, Segoe UI" LineHeight="20" Margin="16,0,0,0">
+                                    Резервный раздел: отображение накладных из FTP папки fagot1 (используйте при необходимости выгрузки архива).
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Margin="20,0,0,12">
+                                <TextBlock Text="• Склады → Fagot 2" FontSize="15" FontWeight="SemiBold" Foreground="#1F2937" FontFamily="Inter, Segoe UI" Margin="0,0,0,6"/>
+                                <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#6B7280" FontFamily="Inter, Segoe UI" LineHeight="20" Margin="16,0,0,0">
+                                    Накладные со статусом &quot;Отгружен&quot;. Данные подгружаются из FTP (папка fagot2) и обновляются автоматически каждые 30 секунд.
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Margin="20,0,0,0">
+                                <TextBlock Text="• Справочник" FontSize="15" FontWeight="SemiBold" Foreground="#1F2937" FontFamily="Inter, Segoe UI" Margin="0,0,0,6"/>
+                                <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#6B7280" FontFamily="Inter, Segoe UI" LineHeight="20" Margin="16,0,0,0">
+                                    Текущая страница. Содержит описание возможностей, настроек и полезных советов по работе.
+                                </TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Статусы накладных -->
+                        <StackPanel Margin="0,0,0,30">
+                            <TextBlock Text="📊 Статусы накладных"
+                                  FontSize="22"
+                                  FontWeight="Bold"
+                                  Foreground="#4F46E5"
+                                  FontFamily="Inter, Segoe UI"
+                                  Margin="0,0,0,15"/>
+                            <StackPanel Margin="20,0,0,10">
+                                <TextBlock Text="• Склад" FontSize="14" FontWeight="SemiBold" Foreground="#059669" FontFamily="Inter, Segoe UI" Margin="0,0,0,5"/>
+                                <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#6B7280" FontFamily="Inter, Segoe UI" LineHeight="20" Margin="16,0,0,0">
+                                    Накладная находится в исходном списке. Здесь формируются этикетки.
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Margin="20,0,0,10">
+                                <TextBlock Text="• Сортировка" FontSize="14" FontWeight="SemiBold" Foreground="#DC2626" FontFamily="Inter, Segoe UI" Margin="0,0,0,5"/>
+                                <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#6B7280" FontFamily="Inter, Segoe UI" LineHeight="20" Margin="16,0,0,0">
+                                    Накладная печаталась из раздела &quot;Главная&quot; и ожидает отгрузки. Отображается в разделе &quot;Водитель&quot;.
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Margin="20,0,0,0">
+                                <TextBlock Text="• Отгружен" FontSize="14" FontWeight="SemiBold" Foreground="#2563EB" FontFamily="Inter, Segoe UI" Margin="0,0,0,5"/>
+                                <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#6B7280" FontFamily="Inter, Segoe UI" LineHeight="20" Margin="16,0,0,0">
+                                    Накладная распечатана в разделе &quot;Водитель&quot;. Статус меняется автоматически, информация сохраняется в sortstatus.config и выгружается на FTP.
+                                </TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Печать и водители -->
+                        <StackPanel Margin="0,0,0,30">
+                            <TextBlock Text="🖨️ Печать и работа с водителями"
+                                  FontSize="22"
+                                  FontWeight="Bold"
+                                  Foreground="#4F46E5"
+                                  FontFamily="Inter, Segoe UI"
+                                  Margin="0,0,0,15"/>
+                            <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#374151" FontFamily="Inter, Segoe UI" LineHeight="24" Margin="0,0,0,10">
+                                <Run FontWeight="SemiBold">Этикетки (раздел &quot;Главная&quot;):</Run> содержат номер места, общее количество листов, получателя и отметку &quot;Холод&quot;. Для поставщика Пульс строка &quot;Номер накладной&quot; скрыта автоматически.
+                            </TextBlock>
+                            <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#374151" FontFamily="Inter, Segoe UI" LineHeight="24" Margin="0,0,0,10">
+                                <Run FontWeight="SemiBold">Путевые листы (раздел &quot;Водитель&quot;):</Run> макет с жирным шрифтом в альбомной ориентации. Включает информацию о водителях, возвратах и подписях.
+                            </TextBlock>
+                            <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#374151" FontFamily="Inter, Segoe UI" LineHeight="24" Margin="0,0,0,10">
+                                <Run FontWeight="SemiBold">Автоматизация:</Run> после печати статус меняется на &quot;Отгружен&quot;, имя пользователя фиксируется в истории, создаётся выгрузка invoices_*.json.
+                            </TextBlock>
+                        </StackPanel>
+
+                        <!-- FTP и склады -->
+                        <StackPanel Margin="0,0,0,30">
+                            <TextBlock Text="🌐 FTP и разделы Fagot"
+                                  FontSize="22"
+                                  FontWeight="Bold"
+                                  Foreground="#4F46E5"
+                                  FontFamily="Inter, Segoe UI"
+                                  Margin="0,0,0,15"/>
+                            <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#374151" FontFamily="Inter, Segoe UI" LineHeight="24" Margin="0,0,0,10">
+                                <Run FontWeight="SemiBold">Fagot 2:</Run> всегда загружается из FTP папки fagot2. Обновление каждые 30 секунд + ручной перезапуск кнопкой &quot;Обновить&quot;.
+                            </TextBlock>
+                            <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#374151" FontFamily="Inter, Segoe UI" LineHeight="24" Margin="0,0,0,10">
+                                <Run FontWeight="SemiBold">Fagot 1:</Run> резервный просмотр из FTP папки fagot1 (для архивов или проверки).
+                            </TextBlock>
+                            <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#374151" FontFamily="Inter, Segoe UI" LineHeight="24" Margin="0,0,0,10">
+                                <Run FontWeight="SemiBold">Настройки:</Run> параметры FTP (host, username, password, remotePath) задаются в config.json и применяются без перекомпиляции.
+                            </TextBlock>
+                        </StackPanel>
+
+                        <!-- Редактирование данных -->
+                        <StackPanel Margin="0,0,0,30">
+                            <TextBlock Text="✏️ Редактирование накладных"
+                                  FontSize="22"
+                                  FontWeight="Bold"
+                                  Foreground="#4F46E5"
+                                  FontFamily="Inter, Segoe UI"
+                                  Margin="0,0,0,15"/>
+                            <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#374151" FontFamily="Inter, Segoe UI" LineHeight="24" Margin="0,0,0,10">
+                                Колонка &quot;Всего листов&quot; в разделе &quot;Водитель&quot; доступна для редактирования. После изменения нажмите Enter — значение сохранится в sortstatus.config и истории. Esc отменяет ввод.
+                            </TextBlock>
+                            <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#374151" FontFamily="Inter, Segoe UI" LineHeight="24" Margin="0,0,0,10">
+                                Все изменения фиксируются в журнале с логином пользователя.
+                            </TextBlock>
+                        </StackPanel>
+
+                        <!-- Файлы конфигурации -->
+                        <StackPanel Margin="0,0,0,30">
+                            <TextBlock Text="🗄️ Конфигурация и данные"
+                                  FontSize="22"
+                                  FontWeight="Bold"
+                                  Foreground="#4F46E5"
+                                  FontFamily="Inter, Segoe UI"
+                                  Margin="0,0,0,15"/>
+                            <StackPanel Margin="20,0,0,8">
+                                <TextBlock Text="• config.json" FontSize="14" FontWeight="SemiBold" Foreground="#1F2937" FontFamily="Inter, Segoe UI" Margin="0,0,0,4"/>
+                                <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#6B7280" FontFamily="Inter, Segoe UI" LineHeight="20" Margin="16,0,0,0">
+                                    Общие настройки: пути к DBF, параметры FTP, сетевой путь синхронизации, автообновление разделов Fagot.
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Margin="20,0,0,8">
+                                <TextBlock Text="• sortstatus.config" FontSize="14" FontWeight="SemiBold" Foreground="#1F2937" FontFamily="Inter, Segoe UI" Margin="0,0,0,4"/>
+                                <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#6B7280" FontFamily="Inter, Segoe UI" LineHeight="20" Margin="16,0,0,0">
+                                    Журнал статусов накладных: код, поставщик, даты, количество листов, пользователь, статус (0 — Склад, 1 — Сортировка, 2 — Отгружен).
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Margin="20,0,0,8">
+                                <TextBlock Text="• driverinvoice.config" FontSize="14" FontWeight="SemiBold" Foreground="#1F2937" FontFamily="Inter, Segoe UI" Margin="0,0,0,4"/>
+                                <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#6B7280" FontFamily="Inter, Segoe UI" LineHeight="20" Margin="16,0,0,0">
+                                    Настройки печати путевых листов: название компании, подсказки, список водителей.
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Margin="20,0,0,0">
+                                <TextBlock Text="• users.json" FontSize="14" FontWeight="SemiBold" Foreground="#1F2937" FontFamily="Inter, Segoe UI" Margin="0,0,0,4"/>
+                                <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#6B7280" FontFamily="Inter, Segoe UI" LineHeight="20" Margin="16,0,0,0">
+                                    Список учетных записей для входа в систему.
+                                </TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Синхронизация -->
+                        <StackPanel Margin="0,0,0,30">
+                            <TextBlock Text="🔄 Синхронизация с сетью"
+                                  FontSize="22"
+                                  FontWeight="Bold"
+                                  Foreground="#4F46E5"
+                                  FontFamily="Inter, Segoe UI"
+                                  Margin="0,0,0,15"/>
+                            <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#374151" FontFamily="Inter, Segoe UI" LineHeight="24" Margin="0,0,0,10">
+                                Программа автоматически копирует config.json, sortstatus.config, driverinvoice.config на сетевой ресурс, указанный в разделе NetworkSync (пример: \\\\WIN-HBJHJHQ75FB\\\sort).
+                            </TextBlock>
+                            <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#374151" FontFamily="Inter, Segoe UI" LineHeight="24" Margin="0,0,0,10">
+                                Если сеть недоступна, выводится предупреждение. Повторная попытка выполняется автоматически.
+                            </TextBlock>
+                        </StackPanel>
+
+                        <!-- Вопросы и ответы -->
+                        <StackPanel Margin="0,0,0,30">
+                            <TextBlock Text="❔ Частые вопросы"
+                                  FontSize="22"
+                                  FontWeight="Bold"
+                                  Foreground="#4F46E5"
+                                  FontFamily="Inter, Segoe UI"
+                                  Margin="0,0,0,15"/>
+                            <StackPanel Margin="20,0,0,0">
+                                <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#374151" FontFamily="Inter, Segoe UI" LineHeight="22" Margin="0,0,0,12">
+                                    <Run FontWeight="SemiBold">Почему не видно номера накладной у Пульса?</Run> Для Пульса используется только код клиента, поэтому на этикетке строка &quot;Номер накладной&quot; скрыта.
+                                </TextBlock>
+                                <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#374151" FontFamily="Inter, Segoe UI" LineHeight="22" Margin="0,0,0,12">
+                                    <Run FontWeight="SemiBold">Как изменить FTP настройки?</Run> Откройте config.json, секция Ftp. После сохранения программа автоматически подхватит новые значения.
+                                </TextBlock>
+                                <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#374151" FontFamily="Inter, Segoe UI" LineHeight="22" Margin="0,0,0,0">
+                                    <Run FontWeight="SemiBold">Где посмотреть логин пользователя?</Run> Логин отображается в правом верхнем углу главного окна и фиксируется в истории операций.
+                                </TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Автор -->
+                        <StackPanel>
+                            <TextBlock Text="👤 Автор"
+                                  FontSize="22"
+                                  FontWeight="Bold"
+                                  Foreground="#4F46E5"
+                                  FontFamily="Inter, Segoe UI"
+                                  Margin="0,0,0,15"/>
+                            <TextBlock Text="Exest"
+                                  FontSize="16"
+                                  FontWeight="SemiBold"
+                                  Foreground="#1F2937"
+                                  FontFamily="Inter, Segoe UI"/>
+                            <TextBlock Text="© 2025 Все права защищены"
+                                  FontSize="13"
+                                  Foreground="#6B7280"
+                                  FontFamily="Inter, Segoe UI"
+                                  Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Полноэкранный вид водителя -->
+            <Border x:Name="DriverBorder"
+                   Grid.Row="2"
+                   Grid.Column="1"
+                   Margin="20,0,20,20"
+                   Background="White"
+                   CornerRadius="12"
+                   BorderBrush="#E5E7EB"
+                   BorderThickness="0,1,1,1"
+                   Padding="24"
+                   Visibility="Collapsed">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="6" ShadowDepth="0" Opacity="0.06" Color="#000000"/>
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Заголовок и кнопки действий -->
+                    <Grid Grid.Row="0" Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                  Text="Накладные для водителя (статус: Сортировка)"
+                                  FontSize="20"
+                                  FontWeight="Bold"
+                                  Foreground="#1F2937"
+                                  FontFamily="Inter, Segoe UI"
+                                  VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center">
+                            <Button x:Name="DriverRefreshButton"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Click="DriverRefreshButton_Click"
+                                    MinWidth="130"
+                                    Margin="0,0,10,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M17.65 6.35C16.2 4.9 14.21 4 12 4C7.58 4 4 7.58 4 12C4 16.42 7.58 20 12 20C15.73 20 18.84 17.45 19.73 14H17.65C16.83 16.33 14.61 18 12 18C8.69 18 6 15.31 6 12C6 8.69 8.69 6 12 6C13.66 6 15.14 6.69 16.22 7.78L13 11H20V4L17.65 6.35Z"
+                                          Fill="#4F46E5"
+                                          Stretch="Uniform"
+                                          Width="16"
+                                          Height="16"
+                                          Margin="0,0,6,0"
+                                          VerticalAlignment="Center"/>
+                                    <TextBlock Text="Обновить"
+                                               Foreground="#4F46E5"
+                                               VerticalAlignment="Center"
+                                               FontFamily="Inter, Segoe UI"
+                                               FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="DriverUploadButton"
+                                    Content="📤 Отправить на FTP Fagot2"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Click="DriverUploadButton_Click"
+                                    IsEnabled="False"
+                                    MinWidth="200"
+                                    Margin="0,0,10,0"/>
+                            <Button x:Name="DriverPrintButton"
+                                    Content="🖨 Печать"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Click="DriverPrintButton_Click"
+                                    IsEnabled="False"
+                                    VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Поиск для водителя -->
+                    <Border x:Name="DriverSearchBorder"
+                           Grid.Row="1"
+                           Margin="0,0,0,20"
+                           Background="White"
+                           BorderBrush="#D1D5DB"
+                           BorderThickness="1.5"
+                           CornerRadius="10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Path x:Name="DriverSearchIcon"
+                                  Grid.Column="0"
+                                  Data="M15.5 14H14.71L14.43 13.73C15.41 12.59 16 11.11 16 9.5C16 5.91 13.09 3 9.5 3C5.91 3 3 5.91 3 9.5C3 13.09 5.91 16 9.5 16C11.11 16 12.59 15.41 13.73 14.43L14 14.71V15.5L19 20.49L20.49 19L15.5 14ZM9.5 14C7.01 14 5 11.99 5 9.5C5 7.01 7.01 5 9.5 5C11.99 5 14 7.01 14 9.5C14 11.99 11.99 14 9.5 14Z" 
+                                  Fill="#9CA3AF"
+                                  Stretch="Uniform"
+                                  Width="18"
+                                  Height="18"
+                                  Margin="14,0,8,0"
+                                  VerticalAlignment="Center"
+                                  HorizontalAlignment="Left"/>
+                            <TextBox x:Name="DriverSearchTextBox"
+                                   Grid.Column="1"
+                                   Style="{StaticResource SearchTextBox}"
+                                   TextChanged="DriverSearchTextBox_TextChanged"
+                                   GotFocus="DriverSearchTextBox_GotFocus"
+                                   LostFocus="DriverSearchTextBox_LostFocus"
+                                   Margin="0,0,14,0">
+                                <TextBox.ToolTip>
+                                    <TextBlock Text="Введите текст для поиска в накладных для водителя"/>
+                                </TextBox.ToolTip>
+                            </TextBox>
+                        </Grid>
+                    </Border>
+
+                    <!-- Расчет наклеек за сегодня -->
+                    <Border x:Name="DriverCalculationBorder"
+                           Grid.Row="2"
+                           Margin="0,0,0,20"
+                           Background="#F3F4F6"
+                           BorderBrush="#D1D5DB"
+                           BorderThickness="1.5"
+                           CornerRadius="10"
+                           Padding="16">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="📊 Расчет: "
+                                      FontSize="14"
+                                      FontWeight="SemiBold"
+                                      Foreground="#1F2937"
+                                      FontFamily="Inter, Segoe UI"
+                                      VerticalAlignment="Center"
+                                      Margin="0,0,8,0"/>
+                            <TextBlock x:Name="DriverCalculationText"
+                                      Text="Загрузка..."
+                                      FontSize="14"
+                                      FontWeight="Bold"
+                                      Foreground="#4F46E5"
+                                      FontFamily="Inter, Segoe UI"
+                                      VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Таблица накладных для водителя -->
+                    <DataGrid x:Name="DriverGrid"
+                             Grid.Row="3"
+                             AutoGenerateColumns="False"
+                             CanUserAddRows="False"
+                             IsReadOnly="False"
+                             BorderThickness="0"
+                             SelectionMode="Extended"
+                             SelectionChanged="DriverGrid_SelectionChanged"
+                             CellEditEnding="DriverGrid_CellEditEnding"
+                             BeginningEdit="DriverGrid_BeginningEdit">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Номер накладной" Binding="{Binding InvoiceNumber}" Width="140">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Поставщик" Binding="{Binding Supplier}" Width="130">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Дата записи" Binding="{Binding RecordDate}" Width="130">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Получатель" Binding="{Binding Receiver}" Width="*">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTemplateColumn Header="Всего листов" Width="100">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                        <TextBlock Text="{Binding TotalLabels}"
+                                                   Padding="12,0"
+                                                   VerticalAlignment="Center"
+                                                   FontFamily="Montserrat, Segoe UI"
+                                                   FontWeight="SemiBold"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                                <DataGridTemplateColumn.CellEditingTemplate>
+                                    <DataTemplate>
+                                        <TextBox Padding="12,0"
+                                                 VerticalAlignment="Center"
+                                                 FontFamily="Montserrat, Segoe UI"
+                                                 FontWeight="SemiBold"
+                                                 BorderThickness="0"
+                                                 Background="Transparent"
+                                                 GotFocus="DriverTotalLabelsTextBox_GotFocus"
+                                                 LostFocus="DriverTotalLabelsTextBox_LostFocus"
+                                                 KeyDown="DriverTotalLabelsTextBox_KeyDown">
+                                            <TextBox.Text>
+                                                <Binding Path="TotalLabels" UpdateSourceTrigger="PropertyChanged">
+                                                    <Binding.Converter>
+                                                        <local:IntToStringConverter/>
+                                                    </Binding.Converter>
+                                                </Binding>
+                                            </TextBox.Text>
+                                        </TextBox>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Холодных" Width="100">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding ColdLabels}"
+                                                   Padding="12,0"
+                                                   VerticalAlignment="Center"
+                                                   FontFamily="Montserrat, Segoe UI"
+                                                   FontWeight="SemiBold"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                                <DataGridTemplateColumn.CellEditingTemplate>
+                                    <DataTemplate>
+                                        <TextBox Padding="12,0"
+                                                 VerticalAlignment="Center"
+                                                 FontFamily="Montserrat, Segoe UI"
+                                                 FontWeight="SemiBold"
+                                                 BorderThickness="0"
+                                                 Background="Transparent"
+                                                 GotFocus="DriverColdLabelsTextBox_GotFocus"
+                                                 LostFocus="DriverColdLabelsTextBox_LostFocus"
+                                                 KeyDown="DriverColdLabelsTextBox_KeyDown">
+                                            <TextBox.Text>
+                                                <Binding Path="ColdLabels" UpdateSourceTrigger="PropertyChanged">
+                                                    <Binding.Converter>
+                                                        <local:IntToStringConverter/>
+                                                    </Binding.Converter>
+                                                </Binding>
+                                            </TextBox.Text>
+                                        </TextBox>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellEditingTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Время печати" Binding="{Binding PrintedAt}" Width="150">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding StatusText}" Width="120">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Регион" Binding="{Binding Region}" Width="120">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Маршруты" Binding="{Binding Route}" Width="180">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <!-- Удалена колонка 'Какая из' по требованию -->
+                            <DataGridTextColumn Header="Файл" Binding="{Binding SourceFile}" Width="160">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Пользователь" Binding="{Binding Username}" Width="130">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+            </Border>
+
+            <!-- Полноэкранный вид раздела "Общее" -->
+            <Border x:Name="CommonBorder"
+                   Grid.Row="2"
+                   Grid.Column="1"
+                   Margin="20,0,20,20"
+                   Background="White"
+                   CornerRadius="12"
+                   BorderBrush="#E5E7EB"
+                   BorderThickness="0,1,1,1"
+                   Padding="24"
+                   Visibility="Collapsed">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="6" ShadowDepth="0" Opacity="0.06" Color="#000000"/>
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                  Text="Общее (накладные со статусом 'Сортировка')"
+                                  FontSize="20"
+                                  FontWeight="Bold"
+                                  Foreground="#1F2937"
+                                  FontFamily="Inter, Segoe UI"
+                                  VerticalAlignment="Center"/>
+                        <TextBlock x:Name="CommonSummaryText"
+                                   Grid.Column="1"
+                                   Text="Найдено: 0"
+                                   FontSize="14"
+                                   Foreground="#6B7280"
+                                   FontFamily="Inter, Segoe UI"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,16,0"/>
+                        <Button x:Name="CommonPrintButton"
+                                Grid.Column="2"
+                                Content="🖨 Печать"
+                                Style="{StaticResource PrimaryButton}"
+                                Click="CommonPrintButton_Click"
+                                IsEnabled="False"
+                                MinWidth="130"
+                                VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,20" HorizontalAlignment="Left">
+                        <TextBlock Text="Период:" VerticalAlignment="Center" Margin="0,0,12,0" FontFamily="Inter, Segoe UI"/>
+                        <DatePicker x:Name="CommonFromDatePicker" SelectedDateFormat="Short" Width="140" Margin="0,0,12,0"/>
+                        <TextBlock Text="—" VerticalAlignment="Center" Margin="0,0,12,0" FontFamily="Inter, Segoe UI"/>
+                        <DatePicker x:Name="CommonToDatePicker" SelectedDateFormat="Short" Width="140" Margin="0,0,12,0"/>
+                        <Button Content="Показать"
+                                Style="{StaticResource PrimaryButton}"
+                                Click="CommonApplyButton_Click"
+                                Margin="0,0,12,0"/>
+                        <Button Content="Сегодня"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="CommonTodayButton_Click"
+                                Margin="0,0,12,0"/>
+                        <Button Content="Сброс"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="CommonResetButton_Click"/>
+                    </StackPanel>
+
+                    <DataGrid x:Name="CommonGrid"
+                             Grid.Row="2"
+                             AutoGenerateColumns="False"
+                             CanUserAddRows="False"
+                             IsReadOnly="True"
+                             BorderThickness="0"
+                             SelectionMode="Extended"
+                             SelectionChanged="CommonGrid_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Дата записи" Binding="{Binding RecordDate}" Width="120">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Время печати" Binding="{Binding PrintedAt}" Width="150">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Получатель" Binding="{Binding Receiver}" Width="*">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Всего листов" Binding="{Binding TotalLabels}" Width="120">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Холодных" Binding="{Binding ColdLabels}" Width="120">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTemplateColumn Header="Районы" Width="120">
+                                <DataGridTemplateColumn.HeaderTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="Районы" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <Button x:Name="CommonRegionFilterButton"
+                                                    Padding="4,2"
+                                                    FontSize="10"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    Cursor="Hand"
+                                                    Click="CommonRegionFilterButton_Click"
+                                                    ToolTip="Фильтр по районам">
+                                                <TextBlock Text="🔽" x:Name="RegionFilterIcon"/>
+                                            </Button>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.HeaderTemplate>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Region}"
+                                                   Padding="12,0"
+                                                   VerticalAlignment="Center"
+                                                   FontFamily="Montserrat, Segoe UI"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Маршруты" Width="180">
+                                <DataGridTemplateColumn.HeaderTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="Маршруты" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <Button x:Name="CommonRouteFilterButton"
+                                                    Padding="4,2"
+                                                    FontSize="10"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    Cursor="Hand"
+                                                    Click="CommonRouteFilterButton_Click"
+                                                    ToolTip="Фильтр по маршрутам">
+                                                <TextBlock Text="🔽" x:Name="RouteFilterIcon"/>
+                                            </Button>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.HeaderTemplate>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Route}"
+                                                   Padding="12,0"
+                                                   VerticalAlignment="Center"
+                                                   FontFamily="Montserrat, Segoe UI"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+            </Border>
+
+            <!-- Контент для других разделов -->
+            <ContentControl x:Name="ContentArea" Visibility="Collapsed"/>
+
+            <!-- Полноэкранный вид QR-User -->
+            <Border x:Name="QrUserBorder"
+                   Grid.Row="2"
+                   Grid.Column="1"
+                   Margin="20,0,20,20"
+                   Background="White"
+                   CornerRadius="12"
+                   BorderBrush="#E5E7EB"
+                   BorderThickness="0,1,1,1"
+                   Padding="24"
+                   Visibility="Collapsed">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="6" ShadowDepth="0" Opacity="0.06" Color="#000000"/>
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Заголовок и кнопка -->
+                    <Grid Grid.Row="0" Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                  Text="QR-User"
+                                  FontSize="20"
+                                  FontWeight="Bold"
+                                  Foreground="#1F2937"
+                                  FontFamily="Inter, Segoe UI"
+                                  VerticalAlignment="Center"/>
+                        <Button x:Name="QrUserAddButton"
+                                Grid.Column="1"
+                                Content="Добавить пользователя по QR-коду"
+                                Padding="16,8"
+                                Click="QrUserAddButton_Click"
+                                MinWidth="200"
+                                Height="38"
+                                Margin="12,0,0,0"
+                                Background="#4F46E5"
+                                Foreground="White"
+                                BorderThickness="0"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Cursor="Hand"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Right"
+                                IsEnabled="True">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Background" Value="#4F46E5"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}"
+                                                        CornerRadius="6"
+                                                        Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                                          VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter Property="Background" Value="#9CA3AF"/>
+                                            <Setter Property="Foreground" Value="#E5E7EB"/>
+                                        </Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#4338CA"/>
+                                        </Trigger>
+                                        <Trigger Property="IsPressed" Value="True">
+                                            <Setter Property="Background" Value="#3730A3"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </Grid>
+
+                    <!-- Список пользователей -->
+                    <Border Grid.Row="2"
+                           Background="White"
+                           BorderBrush="#E5E7EB"
+                           BorderThickness="1.5"
+                           CornerRadius="10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <DataGrid x:Name="QrUserGrid"
+                                     Grid.Row="0"
+                                     AutoGenerateColumns="False"
+                                     CanUserAddRows="False"
+                                     IsReadOnly="True"
+                                     BorderThickness="0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Штрих-код" Binding="{Binding Barcode}" Width="200">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Padding" Value="12,0"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Логин" Binding="{Binding Username}" Width="150">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Padding" Value="12,0"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Должность" Binding="{Binding Position}" Width="150">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Padding" Value="12,0"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Дата добавления" Binding="{Binding AddedAt, StringFormat=dd.MM.yyyy HH:mm}" Width="180">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Padding" Value="12,0"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Добавил" Binding="{Binding AddedBy}" Width="120">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Padding" Value="12,0"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="FontFamily" Value="Montserrat, Segoe UI"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock x:Name="QrUserEmptyText"
+                                     Grid.Row="0"
+                                     Text="Список пуст"
+                                     FontSize="16"
+                                     FontWeight="SemiBold"
+                                     Foreground="#9CA3AF"
+                                     FontFamily="Inter, Segoe UI"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center"
+                                     Visibility="Collapsed"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Левая панель навигации -->
+        <Border Grid.Row="0" Grid.RowSpan="3" Grid.Column="0"
+               Background="#FAFBFC"
+               BorderBrush="#E5E7EB"
+               BorderThickness="0,0,1,0" Margin="0,0,0,10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Заголовок с логотипом -->
+                <StackPanel Grid.Row="0"
+                           Orientation="Horizontal" 
+                           VerticalAlignment="Center"
+                           Margin="16,20">
+                    <Image Source="ex.jpeg" 
+                           Width="34" 
+                           Height="34" 
+                           Margin="0,0,12,0"
+                           VerticalAlignment="Center"/>
+                    <TextBlock Text="ExSort" 
+                              FontSize="22" 
+                              FontWeight="Bold" 
+                              Foreground="#1F2937"
+                              VerticalAlignment="Center"
+                              FontFamily="Inter, Segoe UI"/>
+                </StackPanel>
+
+                <!-- Навигация -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16">
+                        <!-- Раздел: Основа -->
+                        <TextBlock Text="ОСНОВА" 
+                              FontFamily="Inter, Segoe UI"
+                              FontSize="11"
+                              FontWeight="SemiBold"
+                              Foreground="#6B7280"
+                              Margin="0,0,0,12"/>
+
+                        <Button x:Name="NavMainButton"
+                           Click="NavButton_Click"
+                           Tag="Main"
+                           Style="{StaticResource NavButton}"
+                           Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M3 13H11V11H3V13ZM3 9H11V7H3V9ZM3 17H7V15H3V17ZM13 7V9H21V7H13ZM13 15H21V13H13V15ZM13 19H21V17H13V19Z" 
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" 
+                                  Stretch="Uniform"
+                                  Width="16" 
+                                  Height="16"
+                                  Margin="0,0,10,0"
+                                  VerticalAlignment="Center"/>
+                                <TextBlock Text="Главная" 
+                                      FontFamily="Inter, Segoe UI"
+                                      FontWeight="Medium"
+                                      FontSize="14"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="NavContractorsButton"
+                           Click="NavButton_Click"
+                           Tag="Contractors"
+                           Style="{StaticResource NavButton}"
+                           Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M12 12C14.2091 12 16 10.2091 16 8C16 5.79086 14.2091 4 12 4C9.79086 4 8 5.79086 8 8C8 10.2091 9.79086 12 12 12Z M12 14C9.34784 14 7 15.3478 7 17V19H17V17C17 15.3478 14.6522 14 12 14Z" 
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" 
+                                  Stretch="Uniform"
+                                  Width="16" 
+                                  Height="16"
+                                  Margin="0,0,10,0"
+                                  VerticalAlignment="Center"/>
+                                <TextBlock Text="Контрагенты" 
+                                      FontFamily="Inter, Segoe UI"
+                                      FontWeight="Medium"
+                                      FontSize="14"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="NavHistoryButton"
+                           Click="NavButton_Click"
+                           Tag="History"
+                           Style="{StaticResource NavButton}"
+                           Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 17H11V15H13V17ZM13 13H11V7H13V13Z" 
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" 
+                                  Stretch="Uniform"
+                                  Width="16" 
+                                  Height="16"
+                                  Margin="0,0,10,0"
+                                  VerticalAlignment="Center"/>
+                                <TextBlock Text="История" 
+                                      FontFamily="Inter, Segoe UI"
+                                      FontWeight="Medium"
+                                      FontSize="14"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="NavDriverButton"
+                           Click="NavButton_Click"
+                           Tag="Driver"
+                           Style="{StaticResource NavButton}"
+                           Margin="0,0,0,24">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 7C13.1 7 14 7.9 14 9C14 10.1 13.1 11 12 11C10.9 11 10 10.1 10 9C10 7.9 10.9 7 12 7ZM12 13C14.67 13 20 14.33 20 17V19H4V17C4 14.33 9.33 13 12 13Z" 
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" 
+                                  Stretch="Uniform"
+                                  Width="16" 
+                                  Height="16"
+                                  Margin="0,0,10,0"
+                                  VerticalAlignment="Center"/>
+                                <TextBlock Text="Водитель" 
+                                      FontFamily="Inter, Segoe UI"
+                                      FontWeight="Medium"
+                                      FontSize="14"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Раздел: Склады -->
+                        <TextBlock Text="СКЛАДЫ" 
+                              FontFamily="Inter, Segoe UI"
+                              FontSize="11"
+                              FontWeight="SemiBold"
+                              Foreground="#6B7280"
+                              Margin="0,0,0,12"/>
+
+                        <Button x:Name="NavCommonButton"
+                           Click="NavButton_Click"
+                           Tag="Common"
+                           Style="{StaticResource NavButton}"
+                           Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M4 4H20V6H4V4ZM4 10H20V12H4V10ZM4 16H20V18H4V16Z"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" 
+                                  Stretch="Uniform"
+                                  Width="16" 
+                                  Height="16"
+                                  Margin="0,0,10,0"
+                                  VerticalAlignment="Center"/>
+                                <TextBlock Text="Общее" 
+                                      FontFamily="Inter, Segoe UI"
+                                      FontWeight="Medium"
+                                      FontSize="14"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="NavFagot1Button"
+                           Click="NavButton_Click"
+                           Tag="Fagot1"
+                           Style="{StaticResource NavButton}"
+                           Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM19 19H5V5H19V19ZM7 10H9V17H7V10ZM11 7H13V17H11V7ZM15 13H17V17H15V13Z" 
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" 
+                                  Stretch="Uniform"
+                                  Width="16" 
+                                  Height="16"
+                                  Margin="0,0,10,0"
+                                  VerticalAlignment="Center"/>
+                                <TextBlock Text="Fagot 1" 
+                                      FontFamily="Inter, Segoe UI"
+                                      FontWeight="Medium"
+                                      FontSize="14"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="NavFagot2Button"
+                           Click="NavButton_Click"
+                           Tag="Fagot2"
+                           Style="{StaticResource NavButton}"
+                           Margin="0,0,0,24">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM19 19H5V5H19V19ZM7 10H9V17H7V10ZM11 7H13V17H11V7ZM15 13H17V17H15V13Z" 
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" 
+                                  Stretch="Uniform"
+                                  Width="16" 
+                                  Height="16"
+                                  Margin="0,0,10,0"
+                                  VerticalAlignment="Center"/>
+                                <TextBlock Text="Fagot 2" 
+                                      FontFamily="Inter, Segoe UI"
+                                      FontWeight="Medium"
+                                      FontSize="14"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Раздел: Доп. данные -->
+                        <TextBlock Text="ДОП. ДАННЫЕ" 
+                              FontFamily="Inter, Segoe UI"
+                              FontSize="11"
+                              FontWeight="SemiBold"
+                              Foreground="#6B7280"
+                              Margin="0,0,0,12"/>
+
+                        <Button x:Name="NavReferenceButton"
+                           Click="NavButton_Click"
+                           Tag="Reference"
+                           Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M12 2L2 7L2 17L12 22L22 17L22 7L12 2Z" 
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" 
+                                  Stretch="Uniform"
+                                  Width="16" 
+                                  Height="16"
+                                  Margin="0,0,10,0"
+                                  VerticalAlignment="Center"/>
+                                <TextBlock Text="Справочник" 
+                                      FontFamily="Inter, Segoe UI"
+                                      FontWeight="Medium"
+                                      FontSize="14"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Раздел: Администратор (только для Админ) -->
+                        <TextBlock x:Name="AdminSectionText"
+                              Text="АДМИНИСТРАТОР" 
+                              FontFamily="Inter, Segoe UI"
+                              FontSize="11"
+                              FontWeight="SemiBold"
+                              Foreground="#6B7280"
+                              Margin="0,24,0,12"
+                              Visibility="Collapsed"/>
+
+                        <Button x:Name="NavQrUserButton"
+                           Click="NavButton_Click"
+                           Tag="QrUser"
+                           Style="{StaticResource NavButton}"
+                           Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 17C9.24 17 7 14.76 7 12C7 9.24 9.24 7 12 7C14.76 7 17 9.24 17 12C17 14.76 14.76 17 12 17ZM12 9C10.34 9 9 10.34 9 12C9 13.66 10.34 15 12 15C13.66 15 15 13.66 15 12C15 10.34 13.66 9 12 9Z" 
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" 
+                                  Stretch="Uniform"
+                                  Width="16" 
+                                  Height="16"
+                                  Margin="0,0,10,0"
+                                  VerticalAlignment="Center"/>
+                                <TextBlock Text="QR-User" 
+                                      FontFamily="Inter, Segoe UI"
+                                      FontWeight="Medium"
+                                      FontSize="14"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

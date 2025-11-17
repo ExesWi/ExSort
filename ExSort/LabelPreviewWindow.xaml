@@ -1,0 +1,81 @@
+<Window x:Class="ExSort.LabelPreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Предпросмотр наклеек" Height="600" Width="800" WindowStartupLocation="CenterOwner">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8">
+            <Button Content="Печать" Width="120" Margin="0,0,8,0" Click="Print_Click"/>
+            <TextBlock Text="Предпросмотр" VerticalAlignment="Center"/>
+        </StackPanel>
+        <ScrollViewer>
+            <ItemsControl x:Name="LabelsItems">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="6" Margin="8" Padding="16" Width="520" Background="White">
+                            <StackPanel>
+                                <!-- Верхняя строка: Место: N -->
+                                <TextBlock Text="{Binding LabelIndex, StringFormat=Место:{0}}" FontSize="26" FontWeight="Bold" Margin="0,0,0,8"/>
+
+                                <!-- Блок справа с подписями -->
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <!-- Удалена строка "Мест всего" по требованию -->
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Номер накладной" FontSize="26" FontWeight="Bold"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding InvoiceNumber}" FontSize="26" FontWeight="Bold"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Прайс" FontSize="26" FontWeight="Bold"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding PriceCode}" FontSize="26" FontWeight="Bold"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Дата накладной" FontSize="26" FontWeight="Bold"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding InvoiceDate}" FontSize="26" FontWeight="Bold"/>
+                                </Grid>
+
+                                <!-- Получатель -->
+                                <StackPanel>
+                                    <TextBlock Text="Получатель:" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding BuyerHeader}" FontSize="48" FontWeight="Bold" Margin="0,4,0,4" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding Customer}" FontSize="48" FontWeight="Bold" TextWrapping="Wrap"/>
+                                </StackPanel>
+
+                                <!-- Холод -->
+                                <Border Background="#E5E7EB" CornerRadius="4" Padding="8,4" HorizontalAlignment="Left" Margin="0,8,0,0">
+                                    <TextBlock Text="{Binding Cold, StringFormat=Холод: {0}}" FontSize="20" FontWeight="SemiBold"/>
+                                </Border>
+                                <TextBlock Text="{Binding PrintedAt, StringFormat=Время печати: {0}}"
+                                           FontSize="16"
+                                           Margin="0,4,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding PrintedAt}" Value="">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding PrintedAt}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</Window>
+

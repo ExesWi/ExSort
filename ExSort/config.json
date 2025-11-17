@@ -1,0 +1,35 @@
+{
+  "SqlServer": {
+    "Server": "WIN-IU5P0NI8HVQ",
+    "Database": "Afarma2",
+    "User": "sa",
+    "Password": "Adm123",
+    "Encrypt": false,
+    "TrustServerCertificate": true
+  },
+  "Users": {
+    "JsonPath": "\\\\WIN-HBJHJHQ75FB\\sort\\users.json"
+  },
+  "SortStatus": {
+    "ConfigPath": "\\\\WIN-HBJHJHQ75FB\\sort\\sortstatus.config",
+    "ArchivePath": "\\\\WIN-HBJHJHQ75FB\\sort\\sortstatus_archive.jsonl"
+  },
+  "ContractorAttributes": {
+    "ConfigPath": "\\\\WIN-HBJHJHQ75FB\\sort\\contractorattributes.config"
+  },
+  "DriverInvoice": {
+    "ConfigPath": "\\\\WIN-HBJHJHQ75FB\\sort\\driverinvoice.config"
+  },
+  "Ftp": {
+    "Host": "46.8.19.212",
+    "Username": "user727542",
+    "Password": "UEC7cGfzweIB",
+    "RemotePath": ""
+  },
+  "NetworkSync": {
+    "NetworkPath": "\\\\WIN-HBJHJHQ75FB\\sort",
+    "Enabled": true
+  }
+}
+
+

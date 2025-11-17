@@ -1,0 +1,44 @@
+<UserControl x:Class="ExSort.UserControls.ContractorsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#F9FAFB">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" Margin="20,16" Grid.Row="0">
+            <TextBlock Text="Показано записей: " 
+                      VerticalAlignment="Center"
+                      FontFamily="Inter, Segoe UI"
+                      FontSize="14"/>
+            <TextBlock x:Name="CountText" 
+                      Margin="6,0,0,0" 
+                      VerticalAlignment="Center"
+                      FontFamily="Inter, Segoe UI"
+                      FontSize="14"
+                      FontWeight="SemiBold"/>
+        </StackPanel>
+
+        <DataGrid x:Name="ContractorsGrid"
+                  Grid.Row="1"
+                  Margin="20,0,20,20"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  IsReadOnly="True"
+                  Background="White"
+                  BorderBrush="#E5E7EB"
+                  BorderThickness="1">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID_CONTRACTOR" Binding="{Binding ID_CONTRACTOR}" Width="120"/>
+                <DataGridTextColumn Header="NAME" Binding="{Binding NAME}" Width="180"/>
+                <DataGridTextColumn Header="FULL_NAME" Binding="{Binding FULL_NAME}" Width="260"/>
+                <DataGridTextColumn Header="ADDRESS" Binding="{Binding ADDRESS}" Width="260"/>
+                <DataGridTextColumn Header="PHONE" Binding="{Binding PHONE}" Width="160"/>
+                <DataGridTextColumn Header="CODE" Binding="{Binding CODE}" Width="120"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>
+
